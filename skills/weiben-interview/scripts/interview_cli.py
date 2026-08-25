@@ -435,13 +435,23 @@ def _client_for(
 
 
 def _read_task_code_from_standard_input(read_from_standard_input: bool) -> str:
-    """只从标准输入接收一次完整任务码，避免它暴露在命令参数中。"""
+    """只从标准输入接收一次完整任务码，并清理聊天复制造成的外层标记。"""
     if not read_from_standard_input:
         raise CliError("必须通过标准输入提供任务码", code="task_code_required")
-    task_code = sys.stdin.read().strip()
+    task_code = _normalize_task_code_input(sys.stdin.read())
     if not task_code:
         raise CliError("标准输入未提供有效任务码", code="task_code_required")
     return task_code
+
+
+def _normalize_task_code_input(raw_value: str) -> str:
+    """去除 Codex 代码块、反斜杠转义等复制格式，不改变任务码秘密部分。"""
+    normalized_value = raw_value.strip()
+    if normalized_value.startswith("```") and normalized_value.endswith("```"):
+        lines = normalized_value.splitlines()
+        normalized_value = "\n".join(lines[1:-1]).strip()
+    normalized_value = normalized_value.strip("`").strip()
+    return normalized_value.replace("\\_", "_")
 
 
 def _save_or_verify_task_code(store: LocalStateStore, task_code: str) -> None:
