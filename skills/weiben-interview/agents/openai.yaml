@@ -1,0 +1,7 @@
+interface:
+  display_name: "未本组织经验访谈"
+  short_description: "完成七维组织经验访谈并安全回传原文与知识卡"
+  default_prompt: "使用 $weiben-interview 开始或恢复我的未本组织经验访谈。"
+
+policy:
+  allow_implicit_invocation: true
